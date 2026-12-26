@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seal Fit Worksheet</title>
+<meta name="claude:search" content="A phone-friendly mechanical seal fit worksheet. Enter pump stuffing box dimensions (shaft, bore, bolt circle, bolt size, first obstruction, gland clearance, box depth), pick a process fluid, and get a ranked list of seal candidates with the reason each other seal does not fit. Clean technical layout with a dimension sketch, status column and printable one-page summary. Similar to a seal selection calculator or sizing tool.">
+<meta name="description" content="Seal Fit Worksheet: a training tool for checking which standard mechanical seals fit a pump.">
+<meta name="theme-color" content="#0b5d63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seal Fit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mut:light-dark(#5a6168,#9aa6a8);--line:light-dark(#d9dde0,#2a3638);--soft:light-dark(#f3f5f6,#152022);--teal:light-dark(#0b5d63,#5fc4c9);--tealbg:light-dark(#e3f0f0,#12302f);--hi:light-dark(#fff4c2,#3a3416);--hiline:light-dark(#e0c54a,#8a7a2a);--ok:light-dark(#1d6b3a,#6fd39a);--bad:light-dark(#a3271b,#ff8a7a);--warn:light-dark(#8a5a00,#f2c46d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main{max-width:860px;margin:0 auto;padding:0 16px 120px}
+header.top{background:var(--teal);color:#fff;padding:20px 16px 18px}
+header.top .in{max-width:860px;margin:0 auto}
+h1{font:700 30px/1.08 "Libre Caslon Text",Georgia,serif;margin:0 0 6px;letter-spacing:-.01em}
+.sub{margin:0;font-size:14px;opacity:.92}
+h2{font:600 13px/1.2 Inter,sans-serif;color:var(--teal);margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--teal)}
+h2 b{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--teal);color:var(--bg);font-size:12px;margin-right:8px}
+.disc{font-size:13px;color:var(--mut);margin:12px 0 0}
+.seg{display:inline-flex;border:1px solid var(--teal);border-radius:8px;overflow:hidden}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:block;padding:9px 18px;font-weight:600;font-size:15px;color:var(--teal);cursor:pointer;min-height:44px;line-height:26px}
+.seg input:checked+span{background:var(--teal);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--hiline);outline-offset:-3px}
+.unitrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.unitrow small{color:var(--mut);font-size:13px}
+.dims{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:start}
+@media(max-width:700px){.dims{grid-template-columns:minmax(0,1fr)}.sketch{order:-1}}
+.sketch{background:var(--soft);border-radius:10px;padding:8px}
+.sketch svg{width:100%;height:auto;display:block}
+.sketch text{font:600 13px Inter,sans-serif;fill:var(--ink)}
+.sketch .L{fill:var(--teal);font-weight:700;font-size:15px}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 118px;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .let{width:30px;height:30px;border-radius:6px;background:var(--tealbg);color:var(--teal);font-weight:700;display:grid;place-items:center;font-size:15px}
+.row .lab{font-size:15px;font-weight:500;line-height:1.25}
+.row .lab small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.row input,.row select{width:100%;font:500 17px Inter,sans-serif;padding:9px 10px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.row select{text-align:left}
+.row input:focus,.row select:focus,.f input:focus,.f select:focus,.f textarea:focus,.search input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent)}
+.row .st{grid-column:2/4;font-size:13px;font-weight:600;color:var(--mut)}
+.row .st.ok{color:var(--ok)}.row .st.bad{color:var(--bad)}
+.summary{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px}
+.summary.bad{background:color-mix(in srgb,var(--bad) 12%,var(--bg));color:var(--bad);font-weight:600}
+.f{display:grid;gap:4px;margin-bottom:12px}
+.f label{font-size:14px;font-weight:600}
+.f select,.f input,.f textarea{width:100%;font:16px Inter,sans-serif;padding:10px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.f textarea{min-height:84px;resize:vertical}
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.hits{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.hits:empty{display:none}
+.hits button{all:unset;box-sizing:border-box;display:block;width:100%;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.hits li:last-child button{border-bottom:0}
+.hits button:hover,.hits button:focus-visible{background:var(--tealbg)}
+.hits small{display:block;color:var(--mut);font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.reco{background:var(--hi);border-left:5px solid var(--hiline);padding:12px 14px;border-radius:0 8px 8px 0;font-weight:600;font-size:16px;margin:4px 0 10px}
+dl.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+dl.kv dt{color:var(--mut);font-weight:500}dl.kv dd{margin:0}
+@media(max-width:600px){dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dt{margin-top:6px;font-size:13px}}
+.tabs{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+.tabs button{font:600 15px Inter,sans-serif;padding:9px 16px;min-height:44px;border-radius:8px;border:1.5px solid var(--teal);background:var(--bg);color:var(--teal);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--teal);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);border-bottom:2px solid var(--line);padding:6px 8px}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr{break-inside:avoid;page-break-inside:avoid}
+td.n{color:var(--mut);width:2.2em}
+td.seal{font-weight:600;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px}
+.pill.Fits{background:color-mix(in srgb,var(--ok) 15%,var(--bg));color:var(--ok)}
+.pill.Borderline{background:color-mix(in srgb,var(--warn) 18%,var(--bg));color:var(--warn)}
+.pill.See{background:color-mix(in srgb,var(--bad) 12%,var(--bg));color:var(--bad)}
+.legend{font-size:13px;color:var(--mut);margin:8px 0 0}
+.empty{color:var(--mut);font-size:15px;padding:10px 0}
+h3{font-size:15px;margin:18px 0 6px}
+details{border-top:1px solid var(--line);padding:4px 0}
+details>summary{cursor:pointer;font-weight:600;color:var(--teal);padding:10px 0;min-height:44px;list-style-position:outside}
+.help p,.help li{font-size:15px}
+.help ol{padding-left:22px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .in{max-width:860px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar button{font:600 15px Inter,sans-serif;padding:10px 16px;min-height:44px;border-radius:8px;border:1.5px solid var(--teal);background:var(--bg);color:var(--teal);cursor:pointer}
+.bar button.pri{background:var(--teal);color:var(--bg)}
+.bar button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--hiline);outline-offset:2px}
+.bar .msg{font-size:13px;color:var(--mut);flex:1 1 160px}
+.copybox{display:none;margin-top:10px}
+.copybox.on{display:block}
+.copybox textarea{width:100%;min-height:180px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.printonly{display:none}
+footer.disc{border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+.loading{padding:30px 0;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  @page{size:letter;margin:.4in}
+  :root{color-scheme:light}
+  body{font-size:9.5pt;line-height:1.3;padding:0;background:#fff;color:#000}
+  header.top,.noprint,.bar,.sketch,.tabs,.search,details,.copybox,#fullPane{display:none!important}
+  .printonly{display:block}
+  main{max-width:none;padding:0}
+  .ph{border-bottom:2px solid #0b5d63;padding-bottom:4px;margin-bottom:6px}
+  .ph h1{font-size:15pt;margin:0;color:#0b5d63}
+  .ph .meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px 12px;font-size:8.5pt;margin-top:4px}
+  .ph .meta b{font-weight:600}
+  h2{margin:8px 0 4px;font-size:9.5pt;padding-bottom:2px;border-bottom-width:1px}
+  h2 b{width:15px;height:15px;line-height:15px;font-size:8pt;margin-right:5px}
+  .dims{display:block}
+  .unitrow{display:none}
+  .row{grid-template-columns:22px minmax(0,1fr) 80px 150px;padding:1px 0;gap:0 8px}
+  .row .let{width:18px;height:18px;font-size:9pt}
+  .row .lab{font-size:9pt}.row .lab small{display:none}
+  .row input,.row select{border:0;padding:0;min-height:0;font-size:9.5pt;font-weight:600;text-align:right;appearance:none;-webkit-appearance:none;background:none}
+  .row .st{grid-column:auto;font-size:8.5pt}
+  .summary{padding:2px 0;background:none;font-size:8.5pt;margin-top:3px}
+  .f{margin-bottom:2px;grid-template-columns:150px 1fr;align-items:center}
+  .f label{font-size:9pt}
+  .f select,.f input{border:0;padding:0;min-height:0;font-size:9.5pt;appearance:none;-webkit-appearance:none;background:none}
+  .two{grid-template-columns:1fr 1fr}
+  .reco{padding:4px 8px;font-size:9.5pt;margin:3px 0}
+  dl.kv{grid-template-columns:140px 1fr;gap:1px 8px;font-size:9pt}
+  table{font-size:9pt}
+  th,td{padding:2px 5px}
+  .pill{padding:0;font-size:8.5pt;background:none!important}
+  .legend,.disc{font-size:7.5pt}
+  .pnotes{font-size:9pt;white-space:pre-wrap;border:1px solid #ccc;min-height:.5in;padding:4px}
+  .hideprint{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top noprint"><div class="in">
+  <h1>Seal Fit Worksheet</h1>
+  <p class="sub">Which standard Chesterton mechanical seals fit this pump. A training tool by Paul Brimhall.</p>
+</div></header>
+<main>
+  <div class="printonly ph">
+    <h1>Mechanical Seal Fit Worksheet</h1>
+    <div class="meta" id="pmeta"></div>
+  </div>
+  <p class="disc">Developed by Paul Brimhall for training purposes. Not an official Chesterton tool. Chesterton Application Engineering (AE) and Chesterton installation instructions always take precedence. A listed seal is a candidate, not a final selection.</p>
+
+  <div id="app" class="loading">Loading seal data…</div>
+
+  <section id="ui" hidden>
+    <h2><b>1</b>Pump dimensions</h2>
+    <div class="unitrow">
+      <div class="seg" role="radiogroup" aria-label="Units">
+        <label><input type="radio" name="unit" id="uImp" value="Imperial" checked><span>Imperial (in)</span></label>
+        <label><input type="radio" name="unit" id="uMet" value="Metric"><span>Metric (mm)</span></label>
+      </div>
+      <small>Decimals (2.125) or fractions (2 1/8). No inch marks or "mm".</small>
+    </div>
+    <div class="dims">
+      <div id="rows"></div>
+      <div class="sketch" aria-hidden="true">
+        <svg viewBox="0 0 300 250">
+          <!-- stuffing box body -->
+          <path d="M20 40 H128 V96 H118 V154 H128 V210 H20 Z" fill="var(--line)" stroke="var(--mut)" stroke-width="1.2"/>
+          <!-- bearing housing (first obstruction) -->
+          <rect x="240" y="70" width="44" height="110" rx="4" fill="var(--line)" stroke="var(--mut)" stroke-width="1.2"/>
+          <!-- shaft -->
+          <rect x="8" y="108" width="284" height="34" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.4"/>
+          <line x1="4" y1="125" x2="296" y2="125" stroke="var(--mut)" stroke-dasharray="8 4 2 4" stroke-width="1"/>
+          <!-- bolts on face -->
+          <rect x="128" y="56" width="24" height="9" fill="var(--teal)"/><rect x="128" y="185" width="24" height="9" fill="var(--teal)"/>
+          <!-- gland clearance envelope -->
+          <line x1="160" y1="22" x2="160" y2="228" stroke="var(--teal)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <!-- A shaft -->
+          <line x1="70" y1="108" x2="70" y2="142" stroke="var(--teal)" stroke-width="1.5"/>
+          <text class="L" x="76" y="130">A</text>
+          <!-- C bore -->
+          <line x1="104" y1="96" x2="104" y2="154" stroke="var(--teal)" stroke-width="1.5"/>
+          <text class="L" x="108" y="90">C</text>
+          <!-- G bolt circle -->
+          <line x1="140" y1="60" x2="140" y2="190" stroke="var(--teal)" stroke-width="1" stroke-dasharray="2 3"/>
+          <text class="L" x="134" y="50">G</text>
+          <!-- B gland OD that will clear -->
+          <text class="L" x="166" y="34">B</text>
+          <!-- E depth -->
+          <line x1="20" y1="226" x2="128" y2="226" stroke="var(--teal)" stroke-width="1.5"/>
+          <line x1="20" y1="214" x2="20" y2="232" stroke="var(--teal)"/><line x1="128" y1="214" x2="128" y2="232" stroke="var(--teal)"/>
+          <text class="L" x="68" y="246">E</text>
+          <!-- F first obstruction -->
+          <line x1="128" y1="168" x2="240" y2="168" stroke="var(--teal)" stroke-width="1.5"/>
+          <line x1="128" y1="160" x2="128" y2="176" stroke="var(--teal)"/><line x1="240" y1="160" x2="240" y2="176" stroke="var(--teal)"/>
+          <text class="L" x="188" y="164">F</text>
+          <text x="22" y="30" style="font-size:12px;fill:var(--mut);font-weight:500">Stuffing box</text>
+          <text x="226" y="62" style="font-size:12px;fill:var(--mut);font-weight:500">Obstruction</text>
+        </svg>
+      </div>
+    </div>
+    <div class="summary" id="summary" role="status"></div>
+
+    <h2><b>2</b>Process fluid</h2>
+    <div class="search noprint">
+      <input id="fsearch" type="search" placeholder="Find a fluid by name, synonym or CAS #" autocomplete="off" aria-label="Find a fluid">
+      <ul class="hits" id="hits"></ul>
+    </div>
+    <div class="two">
+      <div class="f"><label for="fluid">Fluid</label><select id="fluid"></select></div>
+      <div class="f"><label for="cond">Concentration / temperature</label><select id="cond"></select></div>
+    </div>
+    <div class="reco" id="reco"></div>
+    <dl class="kv">
+      <dt>Flush plan</dt><dd id="kPlan"></dd>
+      <dt>Seal faces | metal parts</dt><dd id="kFaces"></dd>
+      <dt>Elastomers</dt><dd id="kElast"></dd>
+      <dt>Cautions</dt><dd id="kCaut"></dd>
+    </dl>
+
+    <h2><b>3</b>Seal candidates</h2>
+    <div class="tabs noprint" role="tablist">
+      <button role="tab" id="tFit" aria-selected="true" aria-controls="fitPane">Candidates</button>
+      <button role="tab" id="tFull" aria-selected="false" aria-controls="fullPane">Full list</button>
+    </div>
+    <div id="fitPane" role="tabpanel"></div>
+    <div id="fullPane" role="tabpanel" hidden></div>
+    <p class="legend">Fits: all listed limits met. Borderline: within bore tolerance, or bolts near the gland edge; measure again. See AE: data missing or under review. ★ Priority 1, ☆ Priority 2 for the fluid.</p>
+
+    <div class="printonly"><h2>Notes</h2><div class="pnotes" id="pnotes"></div></div>
+
+    <details class="noprint" id="appDetails">
+      <summary>Application details (optional, prints at the top)</summary>
+      <div class="f"><label for="appName">Application name</label><input id="appName" autocomplete="off"></div>
+      <div class="two">
+        <div class="f"><label for="cust">Customer</label><input id="cust" autocomplete="off"></div>
+        <div class="f"><label for="job">Job / Opp. #</label><input id="job" autocomplete="off"></div>
+        <div class="f"><label for="pump">Pump make &amp; model</label><input id="pump" autocomplete="off"></div>
+        <div class="f"><label for="tag">Equip. tag</label><input id="tag" autocomplete="off"></div>
+        <div class="f"><label for="spec">Specialist</label><input id="spec" autocomplete="off"></div>
+        <div class="f"><label for="date">Date</label><input id="date" type="date"></div>
+      </div>
+      <div class="f"><label for="notes">Notes</label><textarea id="notes"></textarea></div>
+    </details>
+
+    <details class="noprint help">
+      <summary>How to use this worksheet</summary>
+      <p>Entry order follows the measurement priority and column letters used in Chesterton installation instructions: A, C, G, F, B, E (All Can Go Flying But not today). It assumes a good set of measurements was taken and recorded on an application survey.</p>
+      <ol>
+        <li>Pick Imperial or Metric, then enter the seven pump dimensions. Letters match the sketch and the installation instruction sheets.</li>
+        <li>Check the status column. Every line must read OK before seals are listed. If a line does not, the pump will not take a standard, off-the-shelf seal; consider a custom gland or an adapter plate.</li>
+        <li>For B and E, an accurate measurement is sometimes not taken, or the dimension is clearly not an issue (Chesterton seals have short nose lengths and ANSI pumps have deep stuffing boxes). Enter a value you know will pass.</li>
+        <li>Pick the fluid, then the concentration and temperature. The size check works without a fluid.</li>
+        <li>Read the highlighted line for the recommendation, then the seals that fit. Priority goes to the 1810/2810 and 1510/2510 families, then legacy seals. The 442 and 442C are included but never marked as a priority.</li>
+        <li>Open the Full list for every candidate and the reason each other seal did not fit. A preferred seal may be close enough to use with changes.</li>
+        <li>Print, share or copy the results. Nothing is saved after you close the page.</li>
+        <li>Decide which seal to quote with Application Engineering or your Area Manager as needed.</li>
+      </ol>
+      <h3>Entry tips</h3>
+      <p>Gland OD that will clear (B) is the room available on the pump, not the OD of the old gland. Values are shown to three decimals in inches and one decimal in millimeters.</p>
+      <h3>Fit rules</h3>
+      <p>Shaft within ±0.002" (±0.05 mm) of a listed seal size. Bore inside the listed range; within ±0.005" (±0.127 mm) outside it is Borderline. Bolt circle at or above the minimum for the bolt size and inside the gland OD; Borderline if the bolt overhangs the gland edge. Box depth at least 0.125" (3.175 mm) above the listed minimum. First obstruction at or above the outboard length. Gland clearance greater than the seal's gland OD. The default answer is "see AE"; a seal is recommended only when the entries and the guide data support one.</p>
+      <h3>Codes</h3>
+      <p>Faces: CB carbon, CR ceramic, TC tungsten carbide, SSC sintered silicon carbide, RSC reaction-bonded silicon carbide, DC duplex carbide (older guide). CB-Sb is used only on AE recommendation. Elastomers: FKM, EP (EPDM), BUNA-N, NEOPRENE, TJ/FKM (PTFE-jacketed FKM), FFKM (perfluoroelastomer). Rated A: acceptable, chemically unaffected. Flush plans: a comma means choose the most appropriate; a slash means use together. The 170, 170L and 4400 seals are not included; for those seals or for gas service, see AE.</p>
+      <h3>Help</h3>
+      <p>Errors or suggestions: Paul Brimhall, Paul.Brimhall@chesterton.com, 385-510-9050. For an adapter plate, Paul can help with a drawing for your fabricator, or the Salt Lake City Service Center can make one.</p>
+      <p class="legend" id="dataver"></p>
+    </details>
+
+    <div class="copybox noprint" id="copybox">
+      <p class="legend">Copy this text and paste it into a message or email.</p>
+      <textarea id="copytext" readonly aria-label="Results as text"></textarea>
+    </div>
+
+    <footer class="disc">A starting point only. Not an official Chesterton document. The seal listed may not be the best choice. Always confirm the seal and flush plan with Chesterton Application Engineering (AE) and follow the installation instructions.</footer>
+  </section>
+</main>
+
+<div class="bar noprint" id="bar" hidden><div class="in">
+  <button id="bPrint" class="pri">Print / PDF</button>
+  <button id="bShare">Share</button>
+  <button id="bCopy">Copy results</button>
+  <button id="bClear">Clear</button>
+  <span class="msg" id="barmsg" role="status"></span>
+</div></div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

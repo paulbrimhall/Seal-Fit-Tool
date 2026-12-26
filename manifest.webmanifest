@@ -1,0 +1,14 @@
+{
+  "name": "Seal Fit Worksheet",
+  "short_name": "Seal Fit",
+  "description": "Training tool by Paul Brimhall for checking which standard mechanical seals fit a pump. Not an official Chesterton tool.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b5d63",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
